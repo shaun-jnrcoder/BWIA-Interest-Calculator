@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWIA 111/121 Interest Calculator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1F3864;--navy-dark:#162A4A;--gold:#C9A227;--gold-light:#E5C158;
+  --ice:#D9E2F3;--ink:#1a1a1a;--muted:#666;--surface:#f8f9fc;--white:#fff;
+  --border:#e2e8f0;--success:#15803d;--danger:#dc2626;--warn:#b45309;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:'Segoe UI',Calibri,sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+header{background:var(--navy-dark);padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;border-bottom:3px solid var(--gold)}
+header h1{color:var(--white);font-size:1.25rem;font-weight:700;letter-spacing:.02em}
+header span{color:var(--gold);font-size:.85rem;font-weight:500;opacity:.9}
+nav{background:var(--navy);display:flex;flex-wrap:wrap;gap:2px;padding:0 .5rem}
+.tab-btn{background:none;border:none;color:var(--ice);font-size:.78rem;font-weight:500;padding:.6rem .85rem;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab-btn:hover{color:var(--white);background:rgba(255,255,255,.08)}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(255,255,255,.05)}
+.tab-panel{display:none;padding:1.5rem;max-width:900px;margin:0 auto}
+.tab-panel.active{display:block}
+.panel-title{font-size:1.35rem;font-weight:700;color:var(--navy);margin-bottom:.25rem}
+.panel-sub{font-size:.85rem;color:var(--muted);margin-bottom:1.5rem;border-bottom:2px solid var(--gold);padding-bottom:.75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1rem}
+.field{display:flex;flex-direction:column;gap:.3rem}
+.field label{font-size:.8rem;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select{padding:.55rem .75rem;border:1.5px solid var(--border);border-radius:var(--radius);font-size:.95rem;color:var(--ink);background:var(--white);transition:border-color .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--navy)}
+.btn{background:var(--navy);color:var(--white);border:none;padding:.65rem 1.5rem;border-radius:var(--radius);font-size:.9rem;font-weight:600;cursor:pointer;transition:background .15s;margin-top:.5rem}
+.btn:hover{background:var(--navy-dark)}
+.btn-gold{background:var(--gold);color:var(--navy-dark)}
+.btn-gold:hover{background:var(--gold-light)}
+.result-box{background:var(--navy);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-top:1.25rem}
+.result-box .label{font-size:.75rem;color:var(--ice);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.2rem}
+.result-box .value{font-size:1.75rem;font-weight:700;color:var(--gold)}
+.result-box .sub{font-size:.82rem;color:var(--ice);margin-top:.3rem;opacity:.8}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin-top:1.25rem}
+.result-card{background:var(--navy);border-radius:var(--radius);padding:.9rem 1.1rem}
+.result-card .label{font-size:.7rem;color:var(--ice);letter-spacing:.05em;text-transform:uppercase}
+.result-card .value{font-size:1.2rem;font-weight:700;color:var(--gold);margin-top:.2rem}
+.section-head{font-size:.9rem;font-weight:700;color:var(--navy);border-left:3px solid var(--gold);padding-left:.6rem;margin:1.25rem 0 .75rem}
+.divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+.info{background:var(--ice);border-left:3px solid var(--navy);border-radius:0 var(--radius) var(--radius) 0;padding:.7rem 1rem;font-size:.82rem;color:var(--navy);margin:.75rem 0}
+.formula{background:var(--navy-dark);border-radius:var(--radius);padding:.6rem 1rem;font-family:monospace;font-size:.88rem;color:var(--gold-light);margin:.5rem 0}
+.error{background:#fef2f2;border-left:3px solid var(--danger);border-radius:0 var(--radius) var(--radius) 0;padding:.6rem 1rem;font-size:.82rem;color:var(--danger);margin:.5rem 0;display:none}
+.table-wrap{overflow-x:auto;margin-top:1rem}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{background:var(--navy);color:var(--white);padding:.5rem .75rem;text-align:left;font-weight:600;font-size:.75rem;letter-spacing:.04em}
+td{padding:.45rem .75rem;border-bottom:1px solid var(--border)}
+tr:hover td{background:#f1f5f9}
+.tag{display:inline-block;background:var(--ice);color:var(--navy);font-size:.72rem;font-weight:600;padding:.15rem .5rem;border-radius:4px;letter-spacing:.04em}
+.tag.gold{background:var(--gold);color:var(--navy-dark)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.phase-block{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem;margin-bottom:.75rem}
+.phase-block h4{font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:.7rem;border-bottom:2px solid var(--gold);padding-bottom:.35rem}
+.period-row{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem;margin-bottom:.5rem}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+</style>
+</head>
+<body>
+<h2 class="sr-only">BWIA 111/121 Interest Calculator — All modules</h2>
+<header>
+  <div>
+    <h1>BWIA 111 / 121 · Interest Calculator</h1>
+    <span>Shaun T. Mogale · 56280130 · NWU Potchefstroom</span>
+  </div>
+</header>
+
+<nav id="nav">
+  <button class="tab-btn active" data-tab="rateconv">Rate Conversions</button>
+  <button class="tab-btn" data-tab="single">Single Investment</button>
+  <button class="tab-btn" data-tab="levelann">Level Annuity</button>
+  <button class="tab-btn" data-tab="incann">Increasing Annuity</button>
+  <button class="tab-btn" data-tab="loan">Loan / Amortisation</button>
+  <button class="tab-btn" data-tab="continuous">Continuous Interest</button>
+  <button class="tab-btn" data-tab="simpledisc">Simple / Discount</button>
+  <button class="tab-btn" data-tab="varrate">Variable Rate</button>
+  <button class="tab-btn" data-tab="multiinv">Multi-Investment</button>
+  <button class="tab-btn" data-tab="phased">Phased Annuity</button>
+  <button class="tab-btn" data-tab="retire">Retirement</button>
+  <button class="tab-btn" data-tab="sensitivity">Sensitivity</button>
+</nav>
+
+<!-- ============================================================ -->
+<!-- TAB 1: RATE CONVERSIONS -->
+<!-- ============================================================ -->
+<div class="tab-panel active" id="tab-rateconv">
+  <p class="panel-title">Interest rate conversions</p>
+  <p class="panel-sub">Convert between any two rate types. All routes via EAR as the common reference.</p>
+  <div class="grid">
+    <div class="field">
+      <label>Given rate (decimal)</label>
+      <input type="number" id="rc-rate" step="0.0001" placeholder="e.g. 0.12" value="0.12">
+    </div>
+    <div class="field">
+      <label>Given rate type</label>
+      <select id="rc-given-type">
+        <option value="nominal">Nominal i(m)</option>
+        <option value="periodic">Effective periodic i(m)/m</option>
+        <option value="ear">Effective annual (EAR)</option>
+        <option value="force">Force of interest δ</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Compounding freq. m (given)</label>
+      <input type="number" id="rc-m-given" value="12" min="1">
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field">
+      <label>Required rate type</label>
+      <select id="rc-req-type">
+        <option value="nominal">Nominal i(m)</option>
+        <option value="periodic">Effective periodic i(m)/m</option>
+        <option value="ear" selected>Effective annual (EAR)</option>
+        <option value="force">Force of interest δ</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Compounding freq. m (required)</label>
+      <input type="number" id="rc-m-req" value="12" min="1">
+    </div>
+  </div>
+  <button class="btn" onclick="calcRateConv()">Convert rate</button>
+  <div id="rc-error" class="error"></div>
+  <div id="rc-results" style="display:none">
+    <div class="results-grid" id="rc-res-grid"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: SINGLE INVESTMENT -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-single">
+  <p class="panel-title">Single investment — PV / AV</p>
+  <p class="panel-sub">Compound or simple interest. Solve for AV, PV, rate, or term.</p>
+  <div class="grid">
+    <div class="field">
+      <label>Interest method</label>
+      <select id="si-method" onchange="siToggle()">
+        <option value="compound">Compound</option>
+        <option value="simple">Simple</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Solve for</label>
+      <select id="si-solve">
+        <option value="av">Accumulated value (AV)</option>
+        <option value="pv">Present value (PV)</option>
+        <option value="rate">Interest rate</option>
+        <option value="n">Term n (years)</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field"><label>Present value (PV) — R</label><input type="number" id="si-pv" step="0.01" placeholder="leave blank if solving for PV"></div>
+    <div class="field"><label>Accumulated value (AV) — R</label><input type="number" id="si-av" step="0.01" placeholder="leave blank if solving for AV"></div>
+    <div class="field" id="si-rate-field"><label>Annual rate (decimal)</label><input type="number" id="si-rate" step="0.0001" value="0.08" placeholder="e.g. 0.08"></div>
+    <div class="field" id="si-m-field"><label>Comp. periods/year m</label><input type="number" id="si-m" value="1" min="1"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="si-n" step="0.001" value="3"></div>
+  </div>
+  <button class="btn" onclick="calcSingle()">Calculate</button>
+  <div id="si-error" class="error"></div>
+  <div id="si-result" class="result-box" style="display:none">
+    <div class="label" id="si-res-label">Result</div>
+    <div class="value" id="si-res-val"></div>
+    <div class="sub" id="si-res-sub"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: LEVEL ANNUITY -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-levelann">
+  <p class="panel-title">Level annuity — AV / PV / X / n / i</p>
+  <p class="panel-sub">Equal periodic payments. Arrears (end of period) or Advance (start).</p>
+  <div class="grid">
+    <div class="field">
+      <label>Solve for</label>
+      <select id="la-solve">
+        <option value="av">Accumulated value (AV)</option>
+        <option value="pv">Present value (PV)</option>
+        <option value="x-from-av">Payment X from AV</option>
+        <option value="x-from-pv">Payment X from PV</option>
+        <option value="n-from-av">Term n from AV</option>
+        <option value="n-from-pv">Term n from PV</option>
+        <option value="i">Rate i (iterative)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Payment timing</label>
+      <select id="la-timing">
+        <option value="arrears">Arrears (end of period)</option>
+        <option value="advance">Advance (start of period)</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field"><label>Payment X — R</label><input type="number" id="la-x" step="0.01" value="1000" placeholder="leave blank if solving for X"></div>
+    <div class="field"><label>AV / FV — R</label><input type="number" id="la-av" step="0.01" placeholder="leave blank if solving for AV"></div>
+    <div class="field"><label>PV — R</label><input type="number" id="la-pv" step="0.01" placeholder="leave blank if solving for PV"></div>
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="la-r" step="0.0001" value="0.09"></div>
+    <div class="field"><label>Comp. periods/year m</label><input type="number" id="la-m" value="12" min="1"></div>
+    <div class="field"><label>Payments/year p</label><input type="number" id="la-p" value="12" min="1"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="la-n" step="0.001" value="5"></div>
+  </div>
+  <button class="btn" onclick="calcLevelAnn()">Calculate</button>
+  <div id="la-error" class="error"></div>
+  <div id="la-result" class="result-box" style="display:none">
+    <div class="label" id="la-res-label">Result</div>
+    <div class="value" id="la-res-val"></div>
+    <div class="sub" id="la-res-sub"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 4: INCREASING ANNUITY -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-incann">
+  <p class="panel-title">Increasing annuity — AV / PV</p>
+  <p class="panel-sub">Payments grow at rate j, either every period (k=1) or every k periods.</p>
+  <div class="grid">
+    <div class="field">
+      <label>Solve for</label>
+      <select id="ia-solve">
+        <option value="av">Accumulated value (AV)</option>
+        <option value="pv">Present value (PV)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Payment timing</label>
+      <select id="ia-timing">
+        <option value="arrears">Arrears</option>
+        <option value="advance">Advance</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Annuity type</label>
+      <select id="ia-type">
+        <option value="every-period">Every period (k = 1)</option>
+        <option value="every-k">Every k periods</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field"><label>First payment X — R</label><input type="number" id="ia-x" step="0.01" value="6000"></div>
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="ia-r" step="0.0001" value="0.06"></div>
+    <div class="field"><label>Comp. periods/year m</label><input type="number" id="ia-m" value="12" min="1"></div>
+    <div class="field"><label>Payments/year p</label><input type="number" id="ia-p" value="12" min="1"></div>
+    <div class="field"><label>Growth rate j (decimal)</label><input type="number" id="ia-j" step="0.0001" value="0.05"></div>
+    <div class="field"><label>Group size k (periods)</label><input type="number" id="ia-k" value="12" min="1"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="ia-n" step="0.001" value="6"></div>
+  </div>
+  <button class="btn" onclick="calcIncAnn()">Calculate</button>
+  <div id="ia-error" class="error"></div>
+  <div id="ia-result" class="result-box" style="display:none">
+    <div class="label" id="ia-res-label">Result</div>
+    <div class="value" id="ia-res-val"></div>
+    <div class="sub" id="ia-res-sub"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 5: LOAN / AMORTISATION -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-loan">
+  <p class="panel-title">Loan amortisation</p>
+  <p class="panel-sub">Payment, interest/capital split, term summary, and full amortisation table.</p>
+  <div class="grid">
+    <div class="field"><label>Loan principal P — R</label><input type="number" id="lo-p" step="0.01" value="250000"></div>
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="lo-r" step="0.0001" value="0.11"></div>
+    <div class="field"><label>Comp. periods/year m</label><input type="number" id="lo-m" value="12" min="1"></div>
+    <div class="field"><label>Payments/year p</label><input type="number" id="lo-p2" value="12" min="1"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="lo-n" step="0.001" value="20"></div>
+    <div class="field">
+      <label>Payment timing</label>
+      <select id="lo-timing">
+        <option value="arrears">Arrears</option>
+        <option value="advance">Advance</option>
+      </select>
+    </div>
+  </div>
+  <p class="section-head">Term summary</p>
+  <div class="cols2">
+    <div class="field"><label>From period T1</label><input type="number" id="lo-t1" value="1" min="1"></div>
+    <div class="field"><label>To period T2</label><input type="number" id="lo-t2" value="12" min="1"></div>
+  </div>
+  <button class="btn" onclick="calcLoan()">Calculate</button>
+  <div id="lo-error" class="error"></div>
+  <div id="lo-results" style="display:none">
+    <div class="results-grid" id="lo-res-grid"></div>
+    <p class="section-head">Amortisation table (first 36 periods shown)</p>
+    <div class="table-wrap"><table id="lo-table">
+      <thead><tr><th>Period</th><th>Balance start (R)</th><th>Interest (R)</th><th>Capital (R)</th><th>Payment (R)</th><th>Balance end (R)</th></tr></thead>
+      <tbody id="lo-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 6: CONTINUOUS INTEREST -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-continuous">
+  <p class="panel-title">Continuous interest & force of interest</p>
+  <p class="panel-sub">δ = force of interest. AV = PV × e^(δn). Also covers continuous annuities.</p>
+  <div class="grid">
+    <div class="field">
+      <label>Calculation type</label>
+      <select id="ct-type" onchange="ctToggle()">
+        <option value="single">Single investment</option>
+        <option value="annuity">Continuous annuity</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Solve for</label>
+      <select id="ct-solve">
+        <option value="av">AV (future value)</option>
+        <option value="pv">PV (present value)</option>
+        <option value="delta">Force of interest δ</option>
+        <option value="n">Term n</option>
+        <option value="x">Payment rate X (annuity)</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field"><label>PV — R</label><input type="number" id="ct-pv" step="0.01" value="10000" placeholder="blank if solving"></div>
+    <div class="field"><label>AV — R</label><input type="number" id="ct-av" step="0.01" placeholder="blank if solving"></div>
+    <div class="field"><label>Force of interest δ (decimal)</label><input type="number" id="ct-delta" step="0.0001" value="0.07" placeholder="blank if solving"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="ct-n" step="0.001" value="4" placeholder="blank if solving"></div>
+    <div class="field" id="ct-x-field" style="display:none"><label>Payment rate X/year — R</label><input type="number" id="ct-x" step="0.01" placeholder="blank if solving"></div>
+  </div>
+  <button class="btn" onclick="calcContinuous()">Calculate</button>
+  <div id="ct-error" class="error"></div>
+  <div id="ct-result" class="result-box" style="display:none">
+    <div class="label" id="ct-res-label">Result</div>
+    <div class="value" id="ct-res-val"></div>
+    <div class="sub" id="ct-res-sub"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 7: SIMPLE / DISCOUNT -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-simpledisc">
+  <p class="panel-title">Simple interest & bank discount</p>
+  <p class="panel-sub">Simple interest r, simple discount d, and conversions between them and EAR.</p>
+  <div class="grid">
+    <div class="field">
+      <label>Calculation type</label>
+      <select id="sd-type">
+        <option value="si-av">Simple interest → AV</option>
+        <option value="si-pv">Simple interest → PV</option>
+        <option value="disc-pv">Bank discount → proceeds (PV)</option>
+        <option value="r-to-d">Convert r → d</option>
+        <option value="d-to-r">Convert d → r</option>
+        <option value="r-to-ear">Simple r → EAR</option>
+        <option value="ear-to-r">EAR → simple r</option>
+        <option value="infl">Inflation adjustment</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field"><label>Amount / PV — R</label><input type="number" id="sd-pv" step="0.01" value="10000"></div>
+    <div class="field"><label>Rate r or d (decimal)</label><input type="number" id="sd-rate" step="0.0001" value="0.09"></div>
+    <div class="field"><label>Term n (years)</label><input type="number" id="sd-n" step="0.0001" value="0.6667"></div>
+    <div class="field"><label>EAR (decimal) — for EAR conversions</label><input type="number" id="sd-ear" step="0.0001" value="0.09"></div>
+  </div>
+  <button class="btn" onclick="calcSimpleDisc()">Calculate</button>
+  <div id="sd-error" class="error"></div>
+  <div id="sd-result" class="result-box" style="display:none">
+    <div class="label" id="sd-res-label">Result</div>
+    <div class="value" id="sd-res-val"></div>
+    <div class="sub" id="sd-res-sub"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 8: VARIABLE RATE SOLVER -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-varrate">
+  <p class="panel-title">Variable rate solver</p>
+  <p class="panel-sub">Chain up to 6 sub-periods with different rate types into one AV. Also solves for a missing rate.</p>
+  <div class="field" style="max-width:200px;margin-bottom:1rem">
+    <label>Initial capital C — R</label>
+    <input type="number" id="vr-c" step="0.01" value="10000">
+  </div>
+  <div id="vr-periods"></div>
+  <button class="btn btn-gold" onclick="vrAddPeriod()" style="margin-right:.5rem">+ Add period</button>
+  <button class="btn" onclick="calcVarRate()">Calculate AV</button>
+  <hr class="divider">
+  <p class="section-head">Solve for unknown rate (one period missing)</p>
+  <div class="grid">
+    <div class="field"><label>Overall EAR (decimal)</label><input type="number" id="vr-ear" step="0.0001" value="0.09"></div>
+    <div class="field"><label>Total term (years)</label><input type="number" id="vr-total-n" step="0.001" value="4.5"></div>
+    <div class="field">
+      <label>Unknown rate type</label>
+      <select id="vr-unk-type">
+        <option value="nominal">Nominal i(m)</option>
+        <option value="periodic">Effective periodic</option>
+        <option value="ear">EAR</option>
+        <option value="force">Force of interest δ</option>
+      </select>
+    </div>
+    <div class="field"><label>Unknown period m</label><input type="number" id="vr-unk-m" value="1" min="1"></div>
+    <div class="field"><label>Unknown period duration (years)</label><input type="number" id="vr-unk-n" step="0.001" value="2"></div>
+  </div>
+  <div class="info">Fill the <b>known</b> periods above, then use this block to back out the missing rate. GF_unknown = GF_total ÷ GF_known.</div>
+  <button class="btn" onclick="calcUnknownRate()">Solve for unknown rate</button>
+  <div id="vr-error" class="error"></div>
+  <div id="vr-result" class="result-box" style="display:none">
+    <div class="label" id="vr-res-label">Result</div>
+    <div class="value" id="vr-res-val"></div>
+    <div class="sub" id="vr-res-sub"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 9: MULTI-INVESTMENT -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-multiinv">
+  <p class="panel-title">Multi-investment calculator</p>
+  <p class="panel-sub">Combine up to 5 lump-sum investments across up to 4 rate periods into one FV or PV.</p>
+  <div class="grid">
+    <div class="field">
+      <label>Mode</label>
+      <select id="mi-mode">
+        <option value="fv">Future value (accumulate)</option>
+        <option value="pv">Present value (discount)</option>
+      </select>
+    </div>
+  </div>
+  <p class="section-head">Rate periods (up to 4)</p>
+  <div id="mi-rate-periods"></div>
+  <p class="section-head">Investments (up to 5)</p>
+  <div id="mi-investments"></div>
+  <button class="btn btn-gold" onclick="miAddInv()" style="margin-right:.5rem">+ Add investment</button>
+  <button class="btn" onclick="calcMultiInv()">Calculate total</button>
+  <div id="mi-error" class="error"></div>
+  <div id="mi-result" style="display:none">
+    <div class="results-grid" id="mi-res-grid"></div>
+    <div class="table-wrap" style="margin-top:.75rem"><table id="mi-table">
+      <thead><tr><th>#</th><th>Amount (R)</th><th>Growth factor</th><th>FV / PV (R)</th></tr></thead>
+      <tbody id="mi-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 10: PHASED ANNUITY -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-phased">
+  <p class="panel-title">Phased annuity accumulator</p>
+  <p class="panel-sub">Up to 4 phases — each with its own payment, rate, timing, and optional growth. Forward-accumulates to one final date.</p>
+  <div class="field" style="max-width:200px;margin-bottom:1rem">
+    <label>Initial lump sum C₀ — R</label>
+    <input type="number" id="ph-c0" step="0.01" value="0">
+  </div>
+  <div id="ph-phases"></div>
+  <button class="btn btn-gold" onclick="phAddPhase()" style="margin-right:.5rem">+ Add phase</button>
+  <button class="btn" onclick="calcPhased()">Calculate final AV</button>
+  <div id="ph-error" class="error"></div>
+  <div id="ph-result" class="result-box" style="display:none">
+    <div class="label">Final accumulated value</div>
+    <div class="value" id="ph-res-val"></div>
+    <div class="sub" id="ph-res-sub"></div>
+  </div>
+  <div id="ph-breakdown" class="table-wrap" style="display:none;margin-top:1rem">
+    <table><thead><tr><th>Phase</th><th>Phase AV (R)</th><th>Forward growth factor</th><th>Contribution at final date (R)</th></tr></thead>
+    <tbody id="ph-tbody"></tbody></table>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 11: RETIREMENT -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-retire">
+  <p class="panel-title">Retirement planning</p>
+  <p class="panel-sub">Find the monthly saving X to fund an inflation-growing withdrawal stream. v2 adds a second scenario and shortfall solver.</p>
+  <div class="grid">
+    <div class="field">
+      <label>Version</label>
+      <select id="rt-ver" onchange="rtToggle()">
+        <option value="v1">v1 — single scenario</option>
+        <option value="v2">v2 — two scenarios + shortfall</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Goal type (v2)</label>
+      <select id="rt-goal">
+        <option value="income">Retirement income stream</option>
+        <option value="lumpsum">Lump-sum target</option>
+      </select>
+    </div>
+  </div>
+  <p class="section-head">Person 1</p>
+  <div class="grid" id="rt-p1">
+    <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="rt1-r" step="0.0001" value="0.09"></div>
+    <div class="field"><label>Comp. periods m</label><input type="number" id="rt1-m" value="12" min="1"></div>
+    <div class="field"><label>Payment freq. p</label><input type="number" id="rt1-p" value="12" min="1"></div>
+    <div class="field"><label>Saving horizon n1 (years)</label><input type="number" id="rt1-n1" step="0.001" value="40"></div>
+    <div class="field" id="rt1-n2-field"><label>Withdrawal horizon n2 (years)</label><input type="number" id="rt1-n2" step="0.001" value="20"></div>
+    <div class="field"><label>Initial lump sum P₀ — R</label><input type="number" id="rt1-p0" step="0.01" value="1000"></div>
+    <div class="field"><label>Inflation rate f (decimal)</label><input type="number" id="rt1-f" step="0.0001" value="0.06"></div>
+    <div class="field" id="rt1-w0-field"><label>First withdrawal W₀ (today's money) — R</label><input type="number" id="rt1-w0" step="0.01" value="4000"></div>
+    <div class="field" id="rt1-target-field" style="display:none"><label>Lump-sum target — R</label><input type="number" id="rt1-target" step="0.01" value="1000000"></div>
+  </div>
+  <div id="rt-p2-block" style="display:none">
+    <p class="section-head">Person 2</p>
+    <div class="grid" id="rt-p2">
+      <div class="field"><label>Nominal rate r (decimal)</label><input type="number" id="rt2-r" step="0.0001" value="0.06"></div>
+      <div class="field"><label>Comp. periods m</label><input type="number" id="rt2-m" value="12" min="1"></div>
+      <div class="field"><label>Payment freq. p</label><input type="number" id="rt2-p" value="12" min="1"></div>
+      <div class="field"><label>Saving horizon n1 (years)</label><input type="number" id="rt2-n1" step="0.001" value="30"></div>
+      <div class="field" id="rt2-n2-field"><label>Withdrawal horizon n2 (years)</label><input type="number" id="rt2-n2" step="0.001" value="20"></div>
+      <div class="field"><label>Initial lump sum P₀ — R</label><input type="number" id="rt2-p0" step="0.01" value="0"></div>
+      <div class="field"><label>Inflation rate f (decimal)</label><input type="number" id="rt2-f" step="0.0001" value="0.04"></div>
+      <div class="field" id="rt2-w0-field"><label>First withdrawal W₀ — R</label><input type="number" id="rt2-w0" step="0.01" value="4000"></div>
+      <div class="field" id="rt2-target-field" style="display:none"><label>Lump-sum target — R</label><input type="number" id="rt2-target" step="0.01" value="1000000"></div>
+    </div>
+    <p class="section-head">Shortfall solver</p>
+    <div class="grid">
+      <div class="field"><label>Already saving X (per period) — R</label><input type="number" id="rt-known-x" step="0.01" value="6000"></div>
+      <div class="field"><label>Bonus payment freq. p_bonus</label><input type="number" id="rt-bp" value="1" min="1"></div>
+      <div class="field"><label>Bonus growth j_bonus</label><input type="number" id="rt-bj" step="0.0001" value="0.05"></div>
+    </div>
+  </div>
+  <button class="btn" onclick="calcRetire()">Calculate</button>
+  <div id="rt-error" class="error"></div>
+  <div id="rt-result" style="display:none">
+    <div class="results-grid" id="rt-res-grid"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 12: SENSITIVITY -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-sensitivity">
+  <p class="panel-title">Sensitivity analysis</p>
+  <p class="panel-sub">See how the retirement first-payment X changes as rate or inflation varies. Uses the Retirement v1 base case.</p>
+  <div class="info">Change the base inputs below, then click Generate to rebuild the tables.</div>
+  <div class="grid">
+    <div class="field"><label>Base nominal rate r</label><input type="number" id="sa-r" step="0.0001" value="0.09"></div>
+    <div class="field"><label>Base inflation f</label><input type="number" id="sa-f" step="0.0001" value="0.06"></div>
+    <div class="field"><label>m (comp. periods)</label><input type="number" id="sa-m" value="12" min="1"></div>
+    <div class="field"><label>p (payment freq.)</label><input type="number" id="sa-p" value="12" min="1"></div>
+    <div class="field"><label>n1 (saving years)</label><input type="number" id="sa-n1" value="40"></div>
+    <div class="field"><label>n2 (withdrawal years)</label><input type="number" id="sa-n2" value="20"></div>
+    <div class="field"><label>P₀ (initial lump sum)</label><input type="number" id="sa-p0" value="1000"></div>
+    <div class="field"><label>W₀ (first withdrawal)</label><input type="number" id="sa-w0" value="4000"></div>
+  </div>
+  <button class="btn" onclick="calcSensitivity()">Generate tables</button>
+  <div id="sa-results" style="display:none">
+    <p class="section-head">Interest rate sensitivity (inflation fixed at base)</p>
+    <div class="table-wrap"><table id="sa-rate-table">
+      <thead><tr><th>Nominal rate r</th><th>First payment X (R)</th><th>vs base</th></tr></thead>
+      <tbody id="sa-rate-body"></tbody>
+    </table></div>
+    <p class="section-head">Inflation sensitivity (rate fixed at base)</p>
+    <div class="table-wrap"><table id="sa-infl-table">
+      <thead><tr><th>Inflation f</th><th>First payment X (R)</th><th>vs base</th></tr></thead>
+      <tbody id="sa-infl-body"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v,dp=2) => isNaN(v)||!isFinite(v) ? '—' : 'R ' + Number(v).toLocaleString('en-ZA',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const fmtN = (v,dp=4) => isNaN(v)||!isFinite(v) ? '—' : Number(v).toFixed(dp);
+const fmtPct = v => isNaN(v)||!isFinite(v) ? '—' : (v*100).toFixed(4)+'%';
+const showErr = (id,msg) => { const el=$(id); el.textContent=msg; el.style.display='block'; };
+const hideErr = id => { const el=$(id); el.style.display='none'; };
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+function earToRate(ear, type, m) {
+  if(type==='ear') return ear;
+  if(type==='force') return Math.log(1+ear);
+  if(type==='periodic') return Math.pow(1+ear, 1/m) - 1;
+  if(type==='nominal') return m*(Math.pow(1+ear, 1/m) - 1);
+}
+function rateToEAR(rate, type, m) {
+  if(type==='ear') return rate;
+  if(type==='force') return Math.exp(rate)-1;
+  if(type==='periodic') return Math.pow(1+rate, m) - 1;
+  if(type==='nominal') return Math.pow(1+rate/m, m) - 1;
+}
+function makeResultCard(label, value, isHighlight) {
+  const d = document.createElement('div');
+  d.className = 'result-card';
+  d.innerHTML = `<div class="label">${label}</div><div class="value">${value}</div>`;
+  return d;
+}
+
+/* ---- RATE CONVERSIONS ---- */
+function calcRateConv() {
+  hideErr('rc-error');
+  const rate = parseFloat($('rc-rate').value);
+  const gType = $('rc-given-type').value;
+  const rType = $('rc-req-type').value;
+  const mGiven = parseFloat($('rc-m-given').value)||1;
+  const mReq = parseFloat($('rc-m-req').value)||1;
+  if(isNaN(rate)) return showErr('rc-error','Please enter the given rate.');
+  const ear = rateToEAR(rate, gType, mGiven);
+  const result = earToRate(ear, rType, mReq);
+  const grid = $('rc-res-grid');
+  grid.innerHTML='';
+  const items = [
+    ['EAR (effective annual)', fmtPct(ear)],
+    ['Force of interest δ', fmtPct(Math.log(1+ear))],
+    ['Required rate ('+rType+')', fmtPct(result)],
+    ['Effective periodic (m='+mReq+')', fmtPct(Math.pow(1+ear,1/mReq)-1)],
+    ['Nominal i('+mReq+')', fmtPct(mReq*(Math.pow(1+ear,1/mReq)-1))],
+  ];
+  items.forEach(([l,v])=>{ const c=makeResultCard(l,v); grid.appendChild(c); });
+  $('rc-results').style.display='block';
+}
+
+/* ---- SINGLE INVESTMENT ---- */
+function siToggle() {
+  const isSimple = $('si-method').value==='simple';
+  $('si-m-field').style.display = isSimple ? 'none' : '';
+}
+function calcSingle() {
+  hideErr('si-error');
+  const method = $('si-method').value;
+  const solve = $('si-solve').value;
+  const pv = parseFloat($('si-pv').value);
+  const av = parseFloat($('si-av').value);
+  const r = parseFloat($('si-rate').value);
+  const m = parseFloat($('si-m').value)||1;
+  const n = parseFloat($('si-n').value);
+  let res, label, sub;
+  if(method==='compound') {
+    const i = isNaN(r) ? NaN : (Math.pow(1+r/m, m)-1);
+    if(solve==='av') {
+      if(isNaN(pv)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter PV, rate, and n.');
+      res = pv * Math.pow(1+i, n); label='Accumulated value (AV)'; sub=`Interest earned: ${fmt(res-pv)}`;
+    } else if(solve==='pv') {
+      if(isNaN(av)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter AV, rate, and n.');
+      res = av * Math.pow(1+i, -n); label='Present value (PV)'; sub=`Discount: ${fmt(av-res)}`;
+    } else if(solve==='rate') {
+      if(isNaN(pv)||isNaN(av)||isNaN(n)) return showErr('si-error','Enter PV, AV, and n.');
+      const iEff = Math.pow(av/pv, 1/n)-1;
+      const nom = m*(Math.pow(1+iEff,1/m)-1);
+      res=nom; label='Nominal rate r'; sub=`EAR = ${fmtPct(iEff)}, eff. periodic = ${fmtPct(Math.pow(1+iEff,1/m)-1)}`;
+    } else {
+      if(isNaN(pv)||isNaN(av)||isNaN(r)) return showErr('si-error','Enter PV, AV, and rate.');
+      const i2 = Math.pow(1+r/m, m)-1;
+      res = Math.log(av/pv)/Math.log(1+i2); label='Term n (years)'; sub=`${(res*m).toFixed(2)} compounding periods`;
+    }
+  } else {
+    if(solve==='av') {
+      if(isNaN(pv)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter PV, rate, and n.');
+      res = pv*(1+r*n); label='AV (simple interest)'; sub=`Interest = ${fmt(res-pv)}`;
+    } else if(solve==='pv') {
+      if(isNaN(av)||isNaN(r)||isNaN(n)) return showErr('si-error','Enter AV, rate, and n.');
+      res = av/(1+r*n); label='PV (simple interest)'; sub=`Discount = ${fmt(av-res)}`;
+    } else if(solve==='rate') {
+      if(isNaN(pv)||isNaN(av)||isNaN(n)) return showErr('si-error','Enter PV, AV, and n.');
+      res = (av/pv-1)/n; label='Simple interest rate r'; sub=`${(res*100).toFixed(4)}% p.a.`;
+    } else {
+      if(isNaN(pv)||isNaN(av)||isNaN(r)) return showErr('si-error','Enter PV, AV, and rate.');
+      res = (av/pv-1)/r; label='Term n (years)'; sub='';
+    }
+  }
+  $('si-res-label').textContent = label;
+  $('si-res-val').textContent = solve==='rate' ? fmtPct(res) : (solve==='n' ? res.toFixed(4)+' years' : fmt(res));
+  $('si-res-sub').textContent = sub||'';
+  $('si-result').style.display='block';
+}
+
+/* ---- LEVEL ANNUITY ---- */
+function effPeriodic(r, m, p) { const ear=Math.pow(1+r/m,m)-1; return Math.pow(1+ear,1/p)-1; }
+function calcLevelAnn() {
+  hideErr('la-error');
+  const solve = $('la-solve').value;
+  const timing = $('la-timing').value;
+  const x = parseFloat($('la-x').value);
+  const avIn = parseFloat($('la-av').value);
+  const pvIn = parseFloat($('la-pv').value);
+  const r = parseFloat($('la-r').value);
+  const m = parseFloat($('la-m').value)||12;
+  const p = parseFloat($('la-p').value)||12;
+  const n = parseFloat($('la-n').value);
+  const i = effPeriodic(r, m, p);
+  const nper = n * p;
+  const advFactor = (timing==='advance') ? (1+i) : 1;
+  let res, label, sub;
+  if(solve==='av') {
+    if(isNaN(x)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter X, rate, and n.');
+    const avArr = x*(Math.pow(1+i,nper)-1)/i;
+    res = avArr * advFactor; label='Accumulated value (AV)';
+    sub = `Effective periodic rate: ${fmtPct(i)} | nper: ${nper.toFixed(0)}`;
+  } else if(solve==='pv') {
+    if(isNaN(x)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter X, rate, and n.');
+    const pvArr = x*(1-Math.pow(1+i,-nper))/i;
+    res = pvArr * advFactor; label='Present value (PV)';
+    sub = `Effective periodic rate: ${fmtPct(i)} | nper: ${nper.toFixed(0)}`;
+  } else if(solve==='x-from-av') {
+    if(isNaN(avIn)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter AV, rate, and n.');
+    const avArr = avIn / advFactor;
+    res = avArr * i / (Math.pow(1+i,nper)-1); label='Payment X (from AV)'; sub='';
+  } else if(solve==='x-from-pv') {
+    if(isNaN(pvIn)||isNaN(r)||isNaN(n)) return showErr('la-error','Enter PV, rate, and n.');
+    const pvArr = pvIn / advFactor;
+    res = pvArr * i / (1-Math.pow(1+i,-nper)); label='Payment X (from PV)'; sub='';
+  } else if(solve==='n-from-av') {
+    if(isNaN(x)||isNaN(avIn)||isNaN(r)) return showErr('la-error','Enter X, AV, and rate.');
+    const avArr = avIn / advFactor;
+    const nperSolved = Math.log(avArr*i/x+1)/Math.log(1+i);
+    res = nperSolved/p; label='Term n (years)'; sub=`${nperSolved.toFixed(2)} periods`;
+  } else if(solve==='n-from-pv') {
+    if(isNaN(x)||isNaN(pvIn)||isNaN(r)) return showErr('la-error','Enter X, PV, and rate.');
+    const pvArr = pvIn / advFactor;
+    const nperSolved = -Math.log(1-pvArr*i/x)/Math.log(1+i);
+    res = nperSolved/p; label='Term n (years)'; sub=`${nperSolved.toFixed(2)} periods`;
+  } else {
+    if(isNaN(x)||isNaN(pvIn)||isNaN(n)) return showErr('la-error','Enter X, PV, and n — rate solved iteratively.');
+    let lo=0.00001, hi=1, mid, pvCalc;
+    for(let k=0;k<200;k++) {
+      mid=(lo+hi)/2;
+      pvCalc = x*(1-Math.pow(1+mid,-nper))/mid * advFactor;
+      if(pvCalc>pvIn) lo=mid; else hi=mid;
+    }
+    const ear = Math.pow(1+mid,p)-1;
+    res=ear; label='EAR (annual rate)'; sub=`Eff. periodic: ${fmtPct(mid)} | Nominal i(${m}): ${fmtPct(m*(Math.pow(1+ear,1/m)-1))}`;
+  }
+  $('la-res-label').textContent = label;
+  $('la-res-val').textContent = (solve==='i'||solve==='n-from-av'||solve==='n-from-pv') ? (solve==='i'?fmtPct(res):res.toFixed(4)+' years') : fmt(res);
+  $('la-res-sub').textContent = sub||'';
+  $('la-result').style.display='block';
+}
+
+/* ---- INCREASING ANNUITY ---- */
+function calcIncAnn() {
+  hideErr('ia-error');
+  const solve = $('ia-solve').value;
+  const timing = $('ia-timing').value;
+  const type = $('ia-type').value;
+  const x = parseFloat($('ia-x').value);
+  const r = parseFloat($('ia-r').value);
+  const m = parseFloat($('ia-m').value)||12;
+  const p = parseFloat($('ia-p').value)||12;
+  const j = parseFloat($('ia-j').value);
+  const k = parseInt($('ia-k').value)||1;
+  const n = parseFloat($('ia-n').value);
+  if([x,r,j,n].some(isNaN)) return showErr('ia-error','Please fill all fields.');
+  const ear = Math.pow(1+r/m,m)-1;
+  const ip = Math.pow(1+ear,1/p)-1;
+  const nper = n*p;
+  const advFactor = (timing==='advance')?(1+ip):1;
+  let avArr, res, label, sub;
+  if(type==='every-period') {
+    const jPerPeriod = j/p;
+    if(Math.abs(ip-jPerPeriod)<1e-10) {
+      avArr = x*nper*Math.pow(1+ip,nper-1);
+    } else {
+      avArr = x*(Math.pow(1+ip,nper)-Math.pow(1+jPerPeriod,nper))/(ip-jPerPeriod);
+    }
+  } else {
+    const ik = Math.pow(1+ip,k)-1;
+    const G = nper/k;
+    const jGroup = j;
+    if(Math.abs(ik-jGroup)<1e-10) {
+      avArr = x*k*G*Math.pow(1+ip,(G-1)*k+k-1);
+    } else {
+      const sannk = (Math.pow(1+ip,k)-1)/ip;
+      avArr = x*sannk*(Math.pow(1+ik,G)-Math.pow(1+jGroup,G))/(ik-jGroup);
+    }
+    avArr = avArr;
+  }
+  const av = avArr * advFactor;
+  const pv = av * Math.pow(1+ip,-nper);
+  if(solve==='av') { res=av; label='Accumulated value (AV)'; sub=`PV = ${fmt(pv)}`; }
+  else { res=pv; label='Present value (PV)'; sub=`AV = ${fmt(av)}`; }
+  $('ia-res-label').textContent=label;
+  $('ia-res-val').textContent=fmt(res);
+  $('ia-res-sub').textContent=sub;
+  $('ia-result').style.display='block';
+}
+
+/* ---- LOAN / AMORTISATION ---- */
+function calcLoan() {
+  hideErr('lo-error');
+  const P = parseFloat($('lo-p').value);
+  const r = parseFloat($('lo-r').value);
+  const m = parseFloat($('lo-m').value)||12;
+  const p = parseFloat($('lo-p2').value)||12;
+  const n = parseFloat($('lo-n').value);
+  const timing = $('lo-timing').value;
+  const T1 = parseInt($('lo-t1').value)||1;
+  const T2 = parseInt($('lo-t2').value)||12;
+  if([P,r,m,p,n].some(isNaN)) return showErr('lo-error','Fill all loan fields.');
+  const ip = effPeriodic(r, m, p);
+  const nper = Math.round(n*p);
+  const advFactor = (timing==='advance')?(1+ip):1;
+  const X = P*ip/(1-Math.pow(1+ip,-nper))/advFactor;
+  const grid=$('lo-res-grid'); grid.innerHTML='';
+  [['Monthly payment X',fmt(X)],['Total paid',fmt(X*nper)],['Total interest',fmt(X*nper-P)],['Eff. periodic rate',fmtPct(ip)]].forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+  const tbody=$('lo-tbody'); tbody.innerHTML='';
+  let bal = (timing==='advance') ? P-X : P;
+  let sumInt=0, sumCap=0;
+  for(let t=1;t<=nper;t++) {
+    const interest = bal*ip;
+    const capital = X - interest;
+    const balEnd = bal - capital;
+    if(t>=T1&&t<=T2) { sumInt+=interest; sumCap+=capital; }
+    if(t<=36) {
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${t}</td><td>${fmt(bal)}</td><td>${fmt(interest)}</td><td>${fmt(capital)}</td><td>${fmt(X)}</td><td>${fmt(balEnd)}</td>`;
+      tbody.appendChild(tr);
+    }
+    bal = balEnd;
+  }
+  [['Interest T1→T2',fmt(sumInt)],['Capital T1→T2',fmt(sumCap)],['Payments T1→T2',fmt((T2-T1+1)*X)]].forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+  $('lo-results').style.display='block';
+}
+
+/* ---- CONTINUOUS ---- */
+function ctToggle() {
+  const isAnn = $('ct-type').value==='annuity';
+  $('ct-x-field').style.display = isAnn?'':'none';
+}
+function calcContinuous() {
+  hideErr('ct-error');
+  const type=$('ct-type').value, solve=$('ct-solve').value;
+  const pv=parseFloat($('ct-pv').value), av=parseFloat($('ct-av').value);
+  const d=parseFloat($('ct-delta').value), nn=parseFloat($('ct-n').value);
+  const x=parseFloat($('ct-x').value);
+  let res, label, sub='';
+  if(type==='single') {
+    if(solve==='av') {
+      if(isNaN(pv)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need PV, δ, and n.');
+      res=pv*Math.exp(d*nn); label='AV'; sub=`Interest earned: ${fmt(res-pv)}`;
+    } else if(solve==='pv') {
+      if(isNaN(av)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need AV, δ, and n.');
+      res=av*Math.exp(-d*nn); label='PV'; sub='';
+    } else if(solve==='delta') {
+      if(isNaN(pv)||isNaN(av)||isNaN(nn)) return showErr('ct-error','Need PV, AV, and n.');
+      res=Math.log(av/pv)/nn; label='Force of interest δ'; sub=`EAR = ${fmtPct(Math.exp(res)-1)}`;
+    } else {
+      if(isNaN(pv)||isNaN(av)||isNaN(d)) return showErr('ct-error','Need PV, AV, and δ.');
+      res=Math.log(av/pv)/d; label='Term n (years)'; sub='';
+    }
+  } else {
+    if(solve==='av') {
+      if(isNaN(x)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need X, δ, and n.');
+      res=x*(Math.exp(d*nn)-1)/d; label='AV (continuous annuity)'; sub='';
+    } else if(solve==='pv') {
+      if(isNaN(x)||isNaN(d)||isNaN(nn)) return showErr('ct-error','Need X, δ, and n.');
+      res=x*(1-Math.exp(-d*nn))/d; label='PV (continuous annuity)'; sub='';
+    } else if(solve==='x') {
+      const avKnown=!isNaN(av), pvKnown=!isNaN(pv);
+      if(isNaN(d)||isNaN(nn)) return showErr('ct-error','Need δ and n, plus either AV or PV.');
+      if(avKnown) { res=av*d/(Math.exp(d*nn)-1); label='Payment rate X (from AV)'; }
+      else if(pvKnown) { res=pv*d/(1-Math.exp(-d*nn)); label='Payment rate X (from PV)'; }
+      else return showErr('ct-error','Enter either AV or PV to solve for X.');
+      sub='per year (continuous)';
+    } else return showErr('ct-error','Select a valid solve-for.');
+  }
+  $('ct-res-label').textContent=label;
+  $('ct-res-val').textContent=(solve==='delta'?fmtPct(res):(solve==='n'?res.toFixed(4)+' yrs':fmt(res)));
+  $('ct-res-sub').textContent=sub;
+  $('ct-result').style.display='block';
+}
+
+/* ---- SIMPLE / DISCOUNT ---- */
+function calcSimpleDisc() {
+  hideErr('sd-error');
+  const type=$('sd-type').value;
+  const pv=parseFloat($('sd-pv').value), rate=parseFloat($('sd-rate').value);
+  const nn=parseFloat($('sd-n').value), ear=parseFloat($('sd-ear').value);
+  let res, label, sub='';
+  if(type==='si-av') {
+    if(isNaN(pv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need PV, r, and n.');
+    res=pv*(1+rate*nn); label='AV (simple interest)'; sub=`Interest = ${fmt(res-pv)}`;
+  } else if(type==='si-pv') {
+    const avv=parseFloat($('sd-pv').value);
+    if(isNaN(avv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need AV, r, and n.');
+    res=avv/(1+rate*nn); label='PV (simple interest)'; sub='';
+  } else if(type==='disc-pv') {
+    if(isNaN(pv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need FV, d, and n.');
+    res=pv*(1-rate*nn); label='Proceeds / PV (bank discount)'; sub=`Discount = ${fmt(pv-res)}`;
+  } else if(type==='r-to-d') {
+    if(isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need r and n.');
+    res=rate/(1+rate*nn); label='Simple discount rate d'; sub=`Note: d < r always`;
+  } else if(type==='d-to-r') {
+    if(isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need d and n.');
+    res=rate/(1-rate*nn); label='Simple interest rate r'; sub=`Note: r > d always`;
+  } else if(type==='r-to-ear') {
+    if(isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need r and n.');
+    res=Math.pow(1+rate*nn,1/nn)-1; label='EAR (from simple r)'; sub='';
+  } else if(type==='ear-to-r') {
+    if(isNaN(ear)||isNaN(nn)) return showErr('sd-error','Need EAR and n.');
+    res=(Math.pow(1+ear,nn)-1)/nn; label='Simple interest rate r'; sub='';
+  } else {
+    if(isNaN(pv)||isNaN(rate)||isNaN(nn)) return showErr('sd-error','Need nominal amount, f, and n.');
+    res=pv/Math.pow(1+rate,nn); label='Real (inflation-adjusted) value'; sub=`Nominal was ${fmt(pv)}; inflation ${fmtPct(rate)} for ${nn} yrs`;
+  }
+  $('sd-res-label').textContent=label;
+  $('sd-res-val').textContent=(type==='r-to-d'||type==='d-to-r'||type==='r-to-ear'||type==='ear-to-r')?fmtPct(res):fmt(res);
+  $('sd-res-sub').textContent=sub;
+  $('sd-result').style.display='block';
+}
+
+/* ---- VARIABLE RATE SOLVER ---- */
+let vrPeriods=[];
+function vrInit(){
+  vrPeriods=[{rate:0.065,type:'nominal',m:4,n:0.5},{rate:0.0225,type:'periodic',m:2,n:1.5}];
+  vrRenderPeriods();
+}
+function vrAddPeriod(){
+  vrPeriods.push({rate:0.08,type:'nominal',m:12,n:1});
+  vrRenderPeriods();
+}
+function vrRenderPeriods(){
+  const el=$('vr-periods'); el.innerHTML='';
+  vrPeriods.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='period-row';
+    d.innerHTML=`<div class="cols3">
+      <div class="field"><label>Period ${i+1} rate</label><input type="number" step="0.0001" value="${p.rate}" onchange="vrPeriods[${i}].rate=parseFloat(this.value)"></div>
+      <div class="field"><label>Rate type</label><select onchange="vrPeriods[${i}].type=this.value">
+        <option value="nominal" ${p.type==='nominal'?'selected':''}>Nominal i(m)</option>
+        <option value="periodic" ${p.type==='periodic'?'selected':''}>Eff. periodic</option>
+        <option value="ear" ${p.type==='ear'?'selected':''}>EAR</option>
+        <option value="force" ${p.type==='force'?'selected':''}>Force δ</option>
+      </select></div>
+      <div class="field"><label>m (comp. freq.)</label><input type="number" value="${p.m}" min="1" onchange="vrPeriods[${i}].m=parseFloat(this.value)"></div>
+    </div>
+    <div class="cols3" style="margin-top:.5rem">
+      <div class="field"><label>Duration n (years)</label><input type="number" step="0.001" value="${p.n}" onchange="vrPeriods[${i}].n=parseFloat(this.value)"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn" style="background:#dc2626;padding:.4rem .8rem;font-size:.8rem" onclick="vrPeriods.splice(${i},1);vrRenderPeriods()">Remove</button></div>
+    </div>`;
+    el.appendChild(d);
+  });
+}
+function vrGF(p) {
+  const {rate,type,m,n} = p;
+  if(type==='force') return Math.exp(rate*n);
+  if(type==='ear') return Math.pow(1+rate,n);
+  if(type==='periodic') return Math.pow(1+rate,m*n);
+  return Math.pow(1+rate/m,m*n);
+}
+function calcVarRate() {
+  hideErr('vr-error');
+  const C=parseFloat($('vr-c').value);
+  if(isNaN(C)) return showErr('vr-error','Enter initial capital.');
+  const totalGF = vrPeriods.reduce((acc,p)=>acc*vrGF(p),1);
+  const av=C*totalGF;
+  const totalN=vrPeriods.reduce((s,p)=>s+p.n,0);
+  const ear=Math.pow(totalGF,1/totalN)-1;
+  $('vr-res-label').textContent='Final accumulated value (AV)';
+  $('vr-res-val').textContent=fmt(av);
+  $('vr-res-sub').textContent=`Total GF = ${totalGF.toFixed(6)} | Equiv. EAR = ${fmtPct(ear)} | Term = ${totalN} yrs`;
+  $('vr-result').style.display='block';
+}
+function calcUnknownRate() {
+  hideErr('vr-error');
+  const overallEAR=parseFloat($('vr-ear').value);
+  const totalN=parseFloat($('vr-total-n').value);
+  const unkType=$('vr-unk-type').value;
+  const unkM=parseFloat($('vr-unk-m').value)||1;
+  const unkN=parseFloat($('vr-unk-n').value);
+  if([overallEAR,totalN,unkN].some(isNaN)) return showErr('vr-error','Fill all unknown-rate fields.');
+  const gfTotal=Math.pow(1+overallEAR,totalN);
+  const gfKnown=vrPeriods.reduce((acc,p)=>acc*vrGF(p),1);
+  const gfUnk=gfTotal/gfKnown;
+  let resultRate;
+  if(unkType==='force') resultRate=Math.log(gfUnk)/unkN;
+  else if(unkType==='ear') resultRate=Math.pow(gfUnk,1/unkN)-1;
+  else if(unkType==='periodic') resultRate=Math.pow(gfUnk,1/(unkM*unkN))-1;
+  else resultRate=unkM*(Math.pow(gfUnk,1/(unkM*unkN))-1);
+  $('vr-res-label').textContent='Unknown rate ('+unkType+')';
+  $('vr-res-val').textContent=fmtPct(resultRate);
+  $('vr-res-sub').textContent=`GF_total=${gfTotal.toFixed(6)}, GF_known=${gfKnown.toFixed(6)}, GF_unknown=${gfUnk.toFixed(6)}`;
+  $('vr-result').style.display='block';
+}
+
+/* ---- MULTI-INVESTMENT ---- */
+let miRatePeriods=[{rate:0.06,m:4},{rate:0.075,m:1},{rate:0.078,m:12},{rate:null,m:12}];
+let miInvs=[{amount:50000,n:[10,0,0,0]},{amount:50000,n:[5,8,0,0]},{amount:50000,n:[0,0,3,0]}];
+function miInit(){
+  const rpEl=$('mi-rate-periods'); rpEl.innerHTML='';
+  miRatePeriods.forEach((rp,i)=>{
+    const d=document.createElement('div'); d.className='period-row';
+    d.style.marginBottom='.5rem';
+    d.innerHTML=`<div class="cols2">
+      <div class="field"><label>Period ${i+1} rate (decimal, blank = not used)</label><input type="number" step="0.0001" value="${rp.rate||''}" onchange="miRatePeriods[${i}].rate=parseFloat(this.value)||null"></div>
+      <div class="field"><label>Comp. freq. m</label><input type="number" value="${rp.m}" min="1" onchange="miRatePeriods[${i}].m=parseFloat(this.value)"></div>
+    </div>`;
+    rpEl.appendChild(d);
+  });
+  miRenderInvs();
+}
+function miRenderInvs(){
+  const el=$('mi-investments'); el.innerHTML='';
+  miInvs.forEach((inv,i)=>{
+    const d=document.createElement('div'); d.className='period-row';
+    d.innerHTML=`<div class="cols2" style="margin-bottom:.5rem">
+      <div class="field"><label>Investment ${i+1} amount — R</label><input type="number" step="0.01" value="${inv.amount}" onchange="miInvs[${i}].amount=parseFloat(this.value)"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem">
+      ${[0,1,2,3].map(j=>`<div class="field"><label>n in period ${j+1}</label><input type="number" value="${inv.n[j]}" min="0" onchange="miInvs[${i}].n[${j}]=parseFloat(this.value)||0"></div>`).join('')}
+    </div>
+    <button class="btn" style="background:#dc2626;padding:.3rem .6rem;font-size:.75rem;margin-top:.4rem" onclick="miInvs.splice(${i},1);miRenderInvs()">Remove</button>`;
+    el.appendChild(d);
+  });
+}
+function miAddInv(){
+  if(miInvs.length>=5) return;
+  miInvs.push({amount:50000,n:[0,0,0,0]});
+  miRenderInvs();
+}
+function calcMultiInv() {
+  hideErr('mi-error');
+  const mode=$('mi-mode').value;
+  const iPerPeriod = miRatePeriods.map(rp=>rp.rate!=null ? effPeriodic(rp.rate,rp.m,rp.m) : null);
+  const tbody=$('mi-tbody'); tbody.innerHTML='';
+  let total=0;
+  miInvs.forEach((inv,idx)=>{
+    let gf=1;
+    inv.n.forEach((periods,j)=>{ if(iPerPeriod[j]!=null&&periods>0) gf*=Math.pow(1+iPerPeriod[j],periods); });
+    const val=mode==='fv'?inv.amount*gf:inv.amount/gf;
+    total+=val;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${idx+1}</td><td>${fmt(inv.amount)}</td><td>${gf.toFixed(6)}</td><td>${fmt(val)}</td>`;
+    tbody.appendChild(tr);
+  });
+  const grid=$('mi-res-grid'); grid.innerHTML='';
+  grid.appendChild(makeResultCard(`Total ${mode==='fv'?'FV':'PV'}`,fmt(total)));
+  $('mi-result').style.display='block';
+}
+
+/* ---- PHASED ANNUITY ---- */
+let phPhases=[];
+function phInit(){
+  phPhases=[
+    {x:5000,p:12,r:0.08,type:'nominal',m:12,n:2,timing:'arrears',j:0,k:1},
+    {x:5000,p:12,r:0.09,type:'ear',m:12,n:2,timing:'arrears',j:0,k:1},
+    {x:5000,p:12,r:0.015,type:'periodic',m:4,n:1,timing:'arrears',j:0,k:1},
+  ];
+  phRender();
+}
+function phAddPhase(){
+  phPhases.push({x:5000,p:12,r:0.08,type:'nominal',m:12,n:2,timing:'arrears',j:0,k:1});
+  phRender();
+}
+function phRender(){
+  const el=$('ph-phases'); el.innerHTML='';
+  phPhases.forEach((ph,i)=>{
+    const d=document.createElement('div'); d.className='phase-block';
+    d.innerHTML=`<h4>Phase ${i+1} <button onclick="phPhases.splice(${i},1);phRender()" style="float:right;background:#dc2626;color:white;border:none;border-radius:4px;padding:.1rem .4rem;cursor:pointer;font-size:.75rem">✕</button></h4>
+    <div class="grid">
+      <div class="field"><label>Payment X — R</label><input type="number" step="0.01" value="${ph.x}" onchange="phPhases[${i}].x=parseFloat(this.value)"></div>
+      <div class="field"><label>Payments/year p</label><input type="number" value="${ph.p}" onchange="phPhases[${i}].p=parseFloat(this.value)"></div>
+      <div class="field"><label>Rate value</label><input type="number" step="0.0001" value="${ph.r}" onchange="phPhases[${i}].r=parseFloat(this.value)"></div>
+      <div class="field"><label>Rate type</label><select onchange="phPhases[${i}].type=this.value">
+        <option value="nominal" ${ph.type==='nominal'?'selected':''}>Nominal i(m)</option>
+        <option value="periodic" ${ph.type==='periodic'?'selected':''}>Eff. periodic</option>
+        <option value="ear" ${ph.type==='ear'?'selected':''}>EAR</option>
+        <option value="force" ${ph.type==='force'?'selected':''}>Force δ</option>
+      </select></div>
+      <div class="field"><label>Comp. periods m</label><input type="number" value="${ph.m}" onchange="phPhases[${i}].m=parseFloat(this.value)"></div>
+      <div class="field"><label>Duration n (years)</label><input type="number" step="0.001" value="${ph.n}" onchange="phPhases[${i}].n=parseFloat(this.value)"></div>
+      <div class="field"><label>Timing</label><select onchange="phPhases[${i}].timing=this.value">
+        <option value="arrears" ${ph.timing==='arrears'?'selected':''}>Arrears</option>
+        <option value="advance" ${ph.timing==='advance'?'selected':''}>Advance</option>
+      </select></div>
+      <div class="field"><label>Growth j (0 = level)</label><input type="number" step="0.0001" value="${ph.j}" onchange="phPhases[${i}].j=parseFloat(this.value)"></div>
+      <div class="field"><label>Group size k</label><input type="number" value="${ph.k}" onchange="phPhases[${i}].k=parseInt(this.value)||1"></div>
+    </div>`;
+    el.appendChild(d);
+  });
+}
+function phCalcPhaseAV(ph) {
+  const ear = ph.type==='force' ? Math.exp(ph.r)-1 : ph.type==='ear' ? ph.r : ph.type==='periodic' ? Math.pow(1+ph.r,ph.m)-1 : Math.pow(1+ph.r/ph.m,ph.m)-1;
+  const ip = Math.pow(1+ear,1/ph.p)-1;
+  const nper = ph.n * ph.p;
+  const adv = (ph.timing==='advance') ? (1+ip) : 1;
+  if(ph.j===0 || ph.j==null) {
+    return x=> x*(Math.pow(1+ip,nper)-1)/ip * adv;
+  } else {
+    const k=ph.k, j=ph.j;
+    const G=nper/k;
+    const ik=Math.pow(1+ip,k)-1;
+    if(Math.abs(ik-j)<1e-10) {
+      return x=> x*k*G*Math.pow(1+ip,(G-1)*k+k-1)*adv;
+    } else {
+      const sannk=(Math.pow(1+ip,k)-1)/ip;
+      return x=> x*sannk*(Math.pow(1+ik,G)-Math.pow(1+j,G))/(ik-j)*adv;
+    }
+  }
+}
+function calcPhased() {
+  hideErr('ph-error');
+  const C0=parseFloat($('ph-c0').value)||0;
+  if(phPhases.length===0) return showErr('ph-error','Add at least one phase.');
+  const phAVs=phPhases.map(ph=>{ const fn=phCalcPhaseAV(ph); return fn(ph.x); });
+  const earPerPhase=phPhases.map(ph=>{
+    if(ph.type==='force') return Math.exp(ph.r)-1;
+    if(ph.type==='ear') return ph.r;
+    if(ph.type==='periodic') return Math.pow(1+ph.r,ph.m)-1;
+    return Math.pow(1+ph.r/ph.m,ph.m)-1;
+  });
+  let contributions=[];
+  phAVs.forEach((av,i)=>{
+    let gf=1;
+    for(let j=i+1;j<phPhases.length;j++) gf*=Math.pow(1+earPerPhase[j],phPhases[j].n);
+    contributions.push({phAV:av, gf, contrib:av*gf});
+  });
+  let lumpGF=1;
+  earPerPhase.forEach((e,j)=>lumpGF*=Math.pow(1+e,phPhases[j].n));
+  const lumpContrib=C0*lumpGF;
+  const total=contributions.reduce((s,c)=>s+c.contrib,0)+lumpContrib;
+  $('ph-res-val').textContent=fmt(total);
+  $('ph-res-sub').textContent=`${phPhases.length} phase${phPhases.length>1?'s':''} + initial lump ${fmt(lumpContrib)}`;
+  $('ph-result').style.display='block';
+  const tbody=$('ph-tbody'); tbody.innerHTML='';
+  contributions.forEach((c,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i+1}</td><td>${fmt(c.phAV)}</td><td>${c.gf.toFixed(6)}</td><td>${fmt(c.contrib)}</td>`;
+    tbody.appendChild(tr);
+  });
+  $('ph-breakdown').style.display='block';
+}
+
+/* ---- RETIREMENT ---- */
+function rtToggle(){
+  const isV2=$('rt-ver').value==='v2';
+  $('rt-p2-block').style.display=isV2?'block':'none';
+}
+function rtSolveX(r,m,p,n1,n2,P0,f,W0,isLumpsum,target) {
+  const ear=Math.pow(1+r/m,m)-1;
+  const ip=Math.pow(1+ear,1/p)-1;
+  const N1=n1*p, N2=n2*p;
+  const lumpFV=P0*Math.pow(1+ip,N1);
+  if(isLumpsum) {
+    const shortfall=target-lumpFV;
+    const fvFactor=(Math.pow(1+ip,N1)-1)/ip;
+    return {x:shortfall/fvFactor, lumpFV, target, ip, ear};
+  }
+  const Wn1=W0*Math.pow(1+f,n1);
+  const j=Math.pow(1+f,1/p)-1;
+  let fvWithdrawals;
+  if(Math.abs(ip-j)<1e-10) fvWithdrawals=Wn1*N2*Math.pow(1+ip,N2-1);
+  else fvWithdrawals=Wn1*(Math.pow(1+ip,N2)-Math.pow(1+j,N2))/(ip-j);
+  const pvWithdrawals=fvWithdrawals*Math.pow(1+ip,-N2);
+  const shortfall=pvWithdrawals-lumpFV;
+  const fvFactor=(Math.pow(1+ip,N1)-1)/ip;
+  return {x:shortfall/fvFactor, lumpFV, pvWithdrawals, Wn1, ip, ear};
+}
+function calcRetire(){
+  hideErr('rt-error');
+  const ver=$('rt-ver').value;
+  const goal=$('rt-goal').value;
+  const isLump=goal==='lumpsum';
+  const r1=parseFloat($('rt1-r').value), m1=parseFloat($('rt1-m').value)||12;
+  const p1=parseFloat($('rt1-p').value)||12, n1a=parseFloat($('rt1-n1').value);
+  const n2a=parseFloat($('rt1-n2').value)||20;
+  const P01=parseFloat($('rt1-p0').value)||0;
+  const f1=parseFloat($('rt1-f').value);
+  const W01=parseFloat($('rt1-w0').value);
+  const t1=parseFloat($('rt1-target').value)||1000000;
+  if([r1,m1,p1,n1a,f1].some(isNaN)) return showErr('rt-error','Fill all Person 1 fields.');
+  const res1=rtSolveX(r1,m1,p1,n1a,isLump?0:n2a,P01,f1,isLump?0:W01,isLump,t1);
+  const grid=$('rt-res-grid'); grid.innerHTML='';
+  const cards1=[
+    ['Person 1 — First payment X', fmt(res1.x)],
+    ['Lump sum at retirement', fmt(res1.lumpFV)],
+  ];
+  if(!isLump) cards1.push(['PV of withdrawals at retirement', fmt(res1.pvWithdrawals||0)]);
+  cards1.push(['Effective periodic rate', fmtPct(res1.ip)]);
+  cards1.forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+  if(ver==='v2') {
+    const r2=parseFloat($('rt2-r').value), m2=parseFloat($('rt2-m').value)||12;
+    const p2=parseFloat($('rt2-p').value)||12, n1b=parseFloat($('rt2-n1').value);
+    const n2b=parseFloat($('rt2-n2').value)||20;
+    const P02=parseFloat($('rt2-p0').value)||0;
+    const f2=parseFloat($('rt2-f').value);
+    const W02=parseFloat($('rt2-w0').value);
+    const t2=parseFloat($('rt2-target').value)||1000000;
+    if(![r2,m2,p2,n1b,f2].some(isNaN)) {
+      const res2=rtSolveX(r2,m2,p2,n1b,isLump?0:n2b,P02,f2,isLump?0:W02,isLump,t2);
+      [['Person 2 — First payment X',fmt(res2.x)],['Person 2 — Lump sum at retirement',fmt(res2.lumpFV)]].forEach(([l,v])=>grid.appendChild(makeResultCard(l,v)));
+      const knownX=parseFloat($('rt-known-x').value);
+      const bpFreq=parseFloat($('rt-bp').value)||1;
+      const bj=parseFloat($('rt-bj').value)||0;
+      if(!isNaN(knownX)) {
+        const ip2=res2.ip, N1b=n1b*(parseFloat($('rt2-p').value)||12);
+        const mainFV=knownX*(Math.pow(1+ip2,N1b)-1)/ip2;
+        const shortfall=(res2.pvWithdrawals||t2)-res2.lumpFV-mainFV;
+        const ipBonus=Math.pow(1+res2.ear,1/bpFreq)-1;
+        const N1bonus=n1b*bpFreq;
+        let fvBonusFactor;
+        if(Math.abs(ipBonus-bj)<1e-10) fvBonusFactor=N1bonus*Math.pow(1+ipBonus,N1bonus-1);
+        else fvBonusFactor=(Math.pow(1+ipBonus,N1bonus)-Math.pow(1+bj,N1bonus))/(ipBonus-bj);
+        const bonusY=shortfall/fvBonusFactor;
+        grid.appendChild(makeResultCard('Shortfall top-up Y (first bonus payment)',fmt(bonusY)));
+      }
+    }
+  }
+  $('rt-result').style.display='block';
+}
+
+/* ---- SENSITIVITY ---- */
+function calcSensitivity(){
+  const r0=parseFloat($('sa-r').value), f0=parseFloat($('sa-f').value);
+  const m=parseFloat($('sa-m').value)||12, p=parseFloat($('sa-p').value)||12;
+  const n1=parseFloat($('sa-n1').value)||40, n2=parseFloat($('sa-n2').value)||20;
+  const P0=parseFloat($('sa-p0').value)||0, W0=parseFloat($('sa-w0').value)||0;
+  const base=rtSolveX(r0,m,p,n1,n2,P0,f0,W0,false,0).x;
+  const rRates=[0.06,0.07,0.08,0.09,0.10,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18];
+  const tbody1=$('sa-rate-body'); tbody1.innerHTML='';
+  rRates.forEach(rr=>{
+    const x=rtSolveX(rr,m,p,n1,n2,P0,f0,W0,false,0).x;
+    const diff=((x-base)/base*100).toFixed(1);
+    const tr=document.createElement('tr');
+    const isBase=Math.abs(rr-r0)<0.0001;
+    tr.innerHTML=`<td>${isBase?'<b>':''}${(rr*100).toFixed(0)}%${isBase?'</b>':''}</td><td>${fmt(x)}</td><td style="color:${x>base?'var(--danger)':'var(--success)'};">${x>base?'+':''}${diff}%</td>`;
+    if(isBase) tr.style.background='var(--ice)';
+    tbody1.appendChild(tr);
+  });
+  const fRates=[0.04,0.05,0.06,0.07,0.08,0.09,0.10,0.11,0.12,0.13,0.14,0.15];
+  const tbody2=$('sa-infl-body'); tbody2.innerHTML='';
+  fRates.forEach(ff=>{
+    const x=rtSolveX(r0,m,p,n1,n2,P0,ff,W0,false,0).x;
+    const diff=((x-base)/base*100).toFixed(1);
+    const tr=document.createElement('tr');
+    const isBase=Math.abs(ff-f0)<0.0001;
+    tr.innerHTML=`<td>${isBase?'<b>':''}${(ff*100).toFixed(0)}%${isBase?'</b>':''}</td><td>${fmt(x)}</td><td style="color:${x>base?'var(--danger)':'var(--success)'};">${x>base?'+':''}${diff}%</td>`;
+    if(isBase) tr.style.background='var(--ice)';
+    tbody2.appendChild(tr);
+  });
+  $('sa-results').style.display='block';
+}
+
+/* ---- INIT ---- */
+vrInit(); miInit(); phInit();
+</script>
+</body>
+</html>
